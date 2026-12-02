@@ -1,0 +1,19 @@
+{
+  "machine": "4 cores, 16 GB RAM, local SSD, Linux; nothing else running",
+  "rule": "A budget is met only when measured at the stated scale on that machine with correct output. Smaller runs are reported as NOT ELIGIBLE and never count.",
+  "budgets": [
+    {"id": "B01", "title": "replay flow throughput", "metric": "messages per second, end to end", "op": ">=", "target": 200000, "unit": "msg/s", "scale": "10,000,000 recorded messages (bench/flows/replay.cdt), 4 worker threads", "measure": "replay_throughput"},
+    {"id": "B02", "title": "10 GiB XML transform, peak memory", "metric": "peak resident set size", "op": "<=", "target": 64, "unit": "MiB", "scale": "10 GiB generated XML (bench/flows/xml_to_json.cdt), 4 worker threads", "measure": "xml_peak_rss"},
+    {"id": "B03", "title": "XML transform memory growth", "metric": "peak RSS at 10 GiB minus peak RSS at 1 GiB", "op": "<=", "target": 4, "unit": "MiB", "scale": "1 GiB and 10 GiB generated XML, same flow and threads", "measure": "xml_rss_growth"},
+    {"id": "B04", "title": "10 GiB XML transform, wall time", "metric": "wall time, end to end", "op": "<=", "target": 80, "unit": "s", "scale": "10 GiB generated XML, 4 worker threads", "measure": "xml_wall"},
+    {"id": "B05", "title": "check the whole suite", "metric": "wall time to check all 5,000 suite programs", "op": "<=", "target": 6, "unit": "s", "scale": "the 5,000-program suite, 4 threads", "measure": "suite_check"},
+    {"id": "B06", "title": "check one large program", "metric": "wall time, lex to type check", "op": "<=", "target": 1.0, "unit": "s", "scale": "100,000-line generated program (cdgen program), 1 thread", "measure": "big_check"},
+    {"id": "B07", "title": "replay memory", "metric": "peak resident set size during B01", "op": "<=", "target": 128, "unit": "MiB", "scale": "10,000,000 recorded messages, 4 worker threads", "measure": "replay_peak_rss"},
+    {"id": "B08", "title": "lexer throughput", "metric": "source bytes tokenized per second", "op": ">=", "target": 250, "unit": "MB/s", "scale": "64 MiB generated program, 1 thread", "measure": "lexer"},
+    {"id": "B09", "title": "XML reader throughput", "metric": "bytes read per second, records materialised, no transform", "op": ">=", "target": 400, "unit": "MB/s", "scale": "1 GiB generated XML, 1 thread", "measure": "xml_reader"},
+    {"id": "B10", "title": "JSON reader throughput", "metric": "bytes read per second, records materialised, numbers as exact decimals", "op": ">=", "target": 300, "unit": "MB/s", "scale": "10,000,000 recorded messages, 1 thread", "measure": "json_reader"},
+    {"id": "B11", "title": "CSV reader throughput", "metric": "bytes read per second, records materialised", "op": ">=", "target": 500, "unit": "MB/s", "scale": "the R02 replay output, 1 thread", "measure": "csv_reader"},
+    {"id": "B12", "title": "compile the whole suite to bytecode", "metric": "wall time for every accepted suite program", "op": "<=", "target": 4, "unit": "s", "scale": "the accepted programs of the suite, 4 threads", "measure": "suite_compile"},
+    {"id": "B13", "title": "editor check round trip", "metric": "p95 latency of POST /api/check over 200 edits", "op": "<=", "target": 50, "unit": "ms", "scale": "3,000-line program, local server", "measure": "editor_check"}
+  ]
+}

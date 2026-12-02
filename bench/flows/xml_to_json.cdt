@@ -1,0 +1,54 @@
+# Bench flow for budgets B02, B03 and B04: the generated orders document
+# (cdgen xml) to JSON lines. One record per <rec> element.
+schema Rec xml root "rec" {
+  field id: int @attr("id")
+  field region: string @attr("region")
+  field name: string @path("name")
+  field amount: decimal @path("amount")
+  field note: string? @path("note")
+  field tags: list<string> @path("tags/tag")
+  field items: list<Item> @path("items/item")
+}
+
+schema Item xml {
+  field sku: string @path("sku")
+  field qty: int @path("qty")
+  field price: decimal @path("price")
+}
+
+schema Summary json {
+  field id: int
+  field region: string
+  field label: string
+  field amount: decimal
+  field line_count: int
+  field line_total: decimal
+  field units: int
+  field skus: list<string>
+  field tag_count: int
+  field note: string?
+}
+
+map summarise(r: Rec) -> Summary {
+  let total = sum(r.items, i => i.price * i.qty)
+  emit {
+    id: r.id,
+    region: upper(r.region),
+    label: trim(r.name) ++ " #" ++ str(r.id),
+    amount: r.amount,
+    line_count: count(r.items),
+    line_total: round(total, 2),
+    units: sum(r.items, i => i.qty),
+    skus: [i.sku for i in r.items if i.qty > 1],
+    tag_count: count(r.tags),
+    note: r.note,
+  }
+}
+
+flow orders {
+  read xml "orders.xml" each "rec" as Rec
+  parallel 4
+  order input
+  apply summarise
+  write json lines "summary.ndjson"
+}

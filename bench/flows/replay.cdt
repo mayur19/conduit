@@ -1,0 +1,54 @@
+# The recorded flow for the replay bar (R01, R02) and budgets B01 and B07:
+# 10 million JSON messages (cdgen messages) to CSV postings. Output must be
+# byte-identical on every run, at every thread count, on every platform.
+schema Msg json {
+  field seq: int
+  field account: string
+  field currency: string
+  field amount: decimal
+  field memo: string?
+  field entries: list<Entry> @key("lines")
+  field tags: list<string>?
+}
+
+schema Entry json {
+  field sku: string
+  field qty: int
+  field unit: decimal
+}
+
+schema Posting csv {
+  field seq: int @col("seq")
+  field account: string @col("account")
+  field currency: string @col("currency")
+  field amount: decimal @col("amount")
+  field gross: decimal @col("gross")
+  field units: int @col("units")
+  field memo: string @col("memo")
+  field flagged: bool @col("flagged")
+}
+
+map post(m: Msg) -> Posting {
+  if count(m.entries) == 0 {
+    skip
+  }
+  let gross = sum(m.entries, e => e.unit * e.qty)
+  emit {
+    seq: m.seq,
+    account: m.account,
+    currency: m.currency,
+    amount: m.amount,
+    gross: round(gross, 4),
+    units: sum(m.entries, e => e.qty),
+    memo: m.memo ?? "",
+    flagged: m.amount < 0 or gross > 100000,
+  }
+}
+
+flow replay {
+  read json lines "messages.ndjson" as Msg
+  parallel 4
+  order input
+  apply post
+  write csv "postings.csv"
+}
