@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conduit</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Conduit</h1>
+    <nav>
+      <button data-view="editor" class="active">Mapping editor</button>
+      <button data-view="runs">Runs</button>
+    </nav>
+    <span id="status" aria-live="polite"></span>
+  </header>
+  <main>
+    <section id="editor-view">
+      <div class="editor">
+        <pre id="gutter" aria-hidden="true"></pre>
+        <textarea id="source" spellcheck="false" aria-label="Program source"></textarea>
+      </div>
+      <aside>
+        <h2>Diagnostics</h2>
+        <ul id="diagnostics"></ul>
+        <p id="blocked" hidden></p>
+      </aside>
+    </section>
+    <section id="runs-view" hidden>
+      <h2>Runs</h2>
+      <p id="runs-message">Loading…</p>
+      <table id="runs" hidden>
+        <thead><tr><th>Flow</th><th>Started</th><th>Messages</th><th>Rate</th><th>Peak memory</th><th>State</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+  <script type="module" src="dist/main.js"></script>
+</body>
+</html>
