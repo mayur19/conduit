@@ -1,0 +1,2 @@
+# Suite cases are byte-exact: CRLF line ends and BOMs are part of the test.
+*.cdt -text
