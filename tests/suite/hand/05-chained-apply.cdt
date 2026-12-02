@@ -1,0 +1,26 @@
+# expect: accept
+schema Raw json {
+  field id: int
+  field cents: int
+}
+schema Mid json {
+  field id: int
+  field amount: decimal
+}
+schema Out csv {
+  field id: int @col("id")
+  field amount: decimal @col("amount")
+  field big: bool @col("big")
+}
+map toMid(r: Raw) -> Mid {
+  emit { id: r.id, amount: dec(r.cents) / 100 }
+}
+map toOut(m: Mid) -> Out {
+  emit { id: m.id, amount: m.amount, big: m.amount > 1000 }
+}
+flow money {
+  read json lines "raw.ndjson" as Raw
+  apply toMid
+  apply toOut
+  write csv "out.csv"
+}

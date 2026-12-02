@@ -1,0 +1,5 @@
+# expect: reject E0205 4:28
+schema A xml {
+  field id: int @attr("id")
+  field tags: list<string> @attr("tags")
+}

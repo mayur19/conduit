@@ -1,0 +1,6 @@
+# expect: reject E0105 6:11
+schema A json {
+  field id: int
+}
+map m(a: A) -> A {
+  let v = (1 + 2

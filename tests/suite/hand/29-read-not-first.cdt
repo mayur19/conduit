@@ -1,0 +1,12 @@
+# expect: reject E0403 8:6
+schema A json {
+  field id: int
+}
+map m(a: A) -> A {
+  emit { id: a.id }
+}
+flow f {
+  apply m
+  read json lines "a.ndjson" as A
+  write json lines "b.ndjson"
+}

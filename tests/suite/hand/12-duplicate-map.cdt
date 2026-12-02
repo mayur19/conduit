@@ -1,0 +1,10 @@
+# expect: reject E0201 8:5
+schema A json {
+  field id: int
+}
+map same(a: A) -> A {
+  emit { id: a.id }
+}
+map same(a: A) -> A {
+  emit { id: a.id + 1 }
+}

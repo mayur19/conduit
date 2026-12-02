@@ -1,0 +1,15 @@
+# expect: accept
+/* header ** with stars */
+schema A json {
+  field id: int /* inline */
+  field s: string // trailing
+}
+/* a * / b */
+map m(a: A) -> A {
+  emit { id: a.id, s: a.s } # done
+}
+flow f {
+  read json lines "in.ndjson" as A
+  apply m
+  write json lines "out.ndjson"
+}

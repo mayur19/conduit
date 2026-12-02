@@ -1,0 +1,17 @@
+﻿# expect: accept
+schema Reading xml root "reading" {
+  field id: int @attr("id")
+  field value: decimal @path("value")
+}
+schema Row csv {
+  field id: int @col("id")
+  field value: decimal @col("value")
+}
+map toRow(r: Reading) -> Row {
+  emit { id: r.id, value: round(r.value, 2) }
+}
+flow readings {
+  read xml "readings.xml" each "reading" as Reading
+  apply toRow
+  write csv "rows.csv"
+}

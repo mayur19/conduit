@@ -1,0 +1,4 @@
+# expect: reject E0102 3:9
+schema A json {
+  field order: int
+}

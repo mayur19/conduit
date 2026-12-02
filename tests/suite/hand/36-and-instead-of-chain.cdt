@@ -1,0 +1,17 @@
+# expect: accept
+schema A json {
+  field id: int
+  field v: int
+}
+schema B json {
+  field id: int
+  field mid: bool
+}
+map m(a: A) -> B {
+  emit { id: a.id, mid: 1 < a.v and a.v < 10 }
+}
+flow f {
+  read json lines "in.ndjson" as A
+  apply m
+  write json lines "out.ndjson"
+}

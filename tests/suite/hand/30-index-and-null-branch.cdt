@@ -1,0 +1,17 @@
+# expect: accept
+schema A json {
+  field id: int
+  field tags: list<string>
+}
+schema B json {
+  field id: int
+  field first: string?
+}
+map m(a: A) -> B {
+  emit { id: a.id, first: if count(a.tags) > 0 then a.tags[0] else null }
+}
+flow f {
+  read json lines "in.ndjson" as A
+  apply m
+  write json lines "out.ndjson"
+}

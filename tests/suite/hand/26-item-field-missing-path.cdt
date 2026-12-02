@@ -1,0 +1,9 @@
+# expect: reject E0209 8:9
+schema Order xml root "order" {
+  field id: int @attr("id")
+  field entries: list<Line> @path("lines/line")
+}
+schema Line xml {
+  field sku: string @path("sku")
+  field qty: int
+}

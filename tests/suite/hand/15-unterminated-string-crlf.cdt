@@ -1,0 +1,9 @@
+# expect: reject E0002 7:11
+schema A json {
+  field id: int
+  field s: string
+}
+map m(a: A) -> A {
+  let t = "half
+  emit { id: a.id, s: a.s }
+}

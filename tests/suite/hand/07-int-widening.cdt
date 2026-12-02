@@ -1,0 +1,19 @@
+# expect: accept
+schema A csv {
+  field id: int @col("id")
+  field qty: int @index(1)
+}
+schema Out json {
+  field id: int
+  field qty: decimal
+  field half: decimal
+}
+map m(r: A) -> Out {
+  let q: decimal = r.qty
+  emit { id: r.id, qty: r.qty, half: q / 2 }
+}
+flow f {
+  read csv "in.csv" as A
+  apply m
+  write json lines "out.ndjson"
+}

@@ -1,0 +1,7 @@
+# expect: reject E0201 5:5
+schema Tick json {
+  field id: int
+}
+map Tick(t: Tick) -> Tick {
+  emit { id: t.id }
+}

@@ -1,0 +1,4 @@
+# expect: reject E0208 3:28
+schema A csv {
+  field id: int @col("id") @index(0)
+}

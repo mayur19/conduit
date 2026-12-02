@@ -1,0 +1,16 @@
+# expect: reject E0302 15:40
+schema Order json {
+  field id: int
+  field entries: list<Line>
+}
+schema Line json {
+  field sku: string
+  field qty: int
+}
+schema Out json {
+  field id: int
+  field qty: int
+}
+map m(o: Order) -> Out {
+  emit { id: o.id, qty: sum(o.entries, o => o.qty) }
+}

@@ -1,0 +1,24 @@
+# expect: accept
+schema A json {
+  field id: int
+  field note: string?
+}
+schema Out json {
+  field id: int
+  field note: string?
+  field shown: string
+  field has_note: bool
+}
+map m(r: A) -> Out {
+  emit {
+    id: r.id,
+    note: r.note,
+    shown: r.note ?? "(none)",
+    has_note: r.note != null,
+  }
+}
+flow f {
+  read json lines "in.ndjson" as A
+  apply m
+  write json lines "out.ndjson"
+}

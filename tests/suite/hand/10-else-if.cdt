@@ -1,0 +1,23 @@
+# expect: accept
+schema A json {
+  field id: int
+  field score: int
+}
+schema Out json {
+  field id: int
+  field band: string
+}
+map m(r: A) -> Out {
+  if r.score >= 90 {
+    emit { id: r.id, band: "A" }
+  } else if r.score >= 75 {
+    emit { id: r.id, band: "B" }
+  } else {
+    emit { id: r.id, band: "C" }
+  }
+}
+flow f {
+  read json lines "in.ndjson" as A
+  apply m
+  write json lines "out.ndjson"
+}

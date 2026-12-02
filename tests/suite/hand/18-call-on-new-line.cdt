@@ -1,0 +1,10 @@
+# expect: reject E0104 8:3
+schema A json {
+  field id: int
+  field s: string
+}
+map m(a: A) -> A {
+  let v = upper
+  ("x")
+  emit { id: a.id, s: a.s }
+}

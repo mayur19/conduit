@@ -1,0 +1,17 @@
+# expect: accept
+schema Rec xml {
+  field id: int @attr("id")
+  field name: string @path("name")
+}
+schema Out json {
+  field id: int
+  field name: string
+}
+map m(r: Rec) -> Out {
+  emit { id: r.id, name: trim(r.name) }
+}
+flow f {
+  read xml "in.xml" each "rec" as Rec
+  apply m
+  write json lines "out.ndjson"
+}

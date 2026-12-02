@@ -1,0 +1,23 @@
+# expect: reject E0303 16:16
+schema Order json {
+  field id: int
+  field entries: list<Line>
+}
+schema Line json {
+  field sku: string
+  field qty: int
+}
+schema Out json {
+  field id: int
+  field qty: int
+}
+map m(o: Order) -> Out {
+  for l in o.entries {
+    emit { id: l.sku, qty: l.qty }
+  }
+}
+flow f {
+  read json lines "o.ndjson" as Order
+  apply m
+  write json lines "out.ndjson"
+}

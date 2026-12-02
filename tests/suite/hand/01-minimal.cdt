@@ -1,0 +1,17 @@
+# expect: accept
+schema Ping json {
+  field id: int
+  field msg: string
+}
+schema Pong json {
+  field id: int
+  field echo: string
+}
+map pong(p: Ping) -> Pong {
+  emit { id: p.id, echo: upper(p.msg) }
+}
+flow ping {
+  read json lines "ping.ndjson" as Ping
+  apply pong
+  write json lines "pong.ndjson"
+}

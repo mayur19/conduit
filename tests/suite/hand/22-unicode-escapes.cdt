@@ -1,0 +1,13 @@
+# expect: accept
+schema A json {
+  field id: int
+  field s: string
+}
+map m(a: A) -> A {
+  emit { id: a.id, s: "\u{1F600} \u{e9}\t\"q\"" ++ a.s }
+}
+flow f {
+  read json lines "in.ndjson" as A
+  apply m
+  write json lines "out.ndjson"
+}

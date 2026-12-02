@@ -1,0 +1,14 @@
+# expect: accept
+schema A json {
+  field id: int
+}
+map m(a: A) -> A {
+  emit { id: a.id * 2 }
+}
+flow f {
+  read json lines "in.ndjson" as A
+  parallel 64
+  order none
+  apply m
+  write json lines "out.ndjson"
+}

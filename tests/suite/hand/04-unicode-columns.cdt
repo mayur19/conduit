@@ -1,0 +1,8 @@
+# expect: reject E0001 6:20
+schema A json {
+  field id: int
+}
+map m(a: A) -> A {
+  let s = "😀é漢" ++ `x`
+  emit { id: a.id }
+}

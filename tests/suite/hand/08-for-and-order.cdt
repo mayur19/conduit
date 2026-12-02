@@ -1,0 +1,28 @@
+# expect: accept
+schema Order xml root "order" {
+  field id: int @attr("id")
+  field entries: list<Line> @path("lines/line")
+}
+schema Line xml {
+  field sku: string @path("sku")
+  field qty: int @path("qty")
+}
+schema Pick csv {
+  field order_id: int @col("order")
+  field sku: string @col("sku")
+  field qty: int @col("qty")
+}
+map picks(o: Order) -> Pick {
+  for l in o.entries {
+    if l.qty > 0 {
+      emit { order_id: o.id, sku: l.sku, qty: l.qty }
+    }
+  }
+}
+flow picking {
+  read xml "orders.xml" each "order" as Order
+  parallel 4
+  order input
+  apply picks
+  write csv "picks.csv"
+}

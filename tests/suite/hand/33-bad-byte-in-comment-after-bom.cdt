@@ -1,0 +1,4 @@
+ï»¿# expect: reject E0006 3:24
+schema A json {
+  field id: int /* bad ÿ */
+}
